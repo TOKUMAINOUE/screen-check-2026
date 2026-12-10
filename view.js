@@ -31,7 +31,6 @@ function render(page, quantity = '') {
     const doc = viewer.contentDocument;
     doc.title && (document.title = doc.title);
     doc.querySelectorAll('[data-quantity]').forEach(el => el.textContent = quantity + '枚');
-    doc.querySelectorAll('[data-total]').forEach(el => el.textContent = new Intl.NumberFormat('ja-JP').format(Number(quantity) * 3500) + '円');
     const form = doc.querySelector('#dptForm');
     if (form) {
       const select = form.querySelector('#EventEntry_Number');
