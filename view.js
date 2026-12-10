@@ -7,7 +7,7 @@ let sheet;
 
 async function unlock(secret) {
   if (!/^[a-f\d]{128}$/.test(secret)) throw new Error('Link missing');
-  const response = await fetch('content.bin', {referrerPolicy: 'no-referrer'});
+  const response = await fetch('content.bin?v=20', {referrerPolicy: 'no-referrer'});
   if (!response.ok) throw new Error('Content unavailable');
   const raw = new Uint8Array(await response.arrayBuffer());
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(secret));
@@ -31,6 +31,10 @@ function render(page, quantity = '') {
     const doc = viewer.contentDocument;
     doc.title && (document.title = doc.title);
     doc.querySelectorAll('[data-quantity]').forEach(el => el.textContent = quantity + '枚');
+    doc.querySelectorAll('[data-total]').forEach(el => {
+      const amount = Number(quantity) * Number(el.dataset.total);
+      el.textContent = new Intl.NumberFormat('ja-JP').format(amount) + '円';
+    });
     const form = doc.querySelector('#dptForm');
     if (form) {
       const select = form.querySelector('#EventEntry_Number');
@@ -71,4 +75,5 @@ unlock(initialToken).then(decoded => {
   render(history.state.page, history.state.quantity);
 }).catch(() => {
   statusText.textContent = '確認用リンクを開けませんでした。';
+  statusText.hidden = false;
 });
